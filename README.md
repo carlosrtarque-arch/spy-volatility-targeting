@@ -156,3 +156,9 @@ A newly obtained compatible dataset is not guaranteed to match the original nume
 ## Data availability
 
 Use market data obtained under terms that permit your intended access and use. This release provides no historical CSV, numerical reference archive, empirical results, figures, or research reports. No data-redistribution permission is implied by publishing the code. See [data/README.md](data/README.md).
+
+## License
+
+The project's own code, tests, and usage documentation are licensed under the [MIT License](LICENSE).
+
+Third-party financial data, research reports, and their figures and results are not covered by this license.
