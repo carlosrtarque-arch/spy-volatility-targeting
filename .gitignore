@@ -1,0 +1,65 @@
+# Python environments and generated build files
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.mplconfig/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+
+# This release contains code and instructions only.
+/data/*
+!/data/README.md
+/reports/
+/docs/
+/notebooks/
+*.csv
+*.parquet
+*.feather
+*.pkl
+*.pickle
+*.npy
+*.npz
+*.png
+*.svg
+*.jpg
+*.jpeg
+*.pdf
+*.zip
+
+# Personal exploration and execution records
+/prueba.py
+/prueba_ejecucion.py
+/newprueba.py
+*.log
+*.tmp
+*.temp
+*.bak
+*~
+pytest*.xml
+
+# Local configuration and credentials
+.vscode/
+.idea/
+.codex/
+.agents/
+.aws/
+.env
+.env.*
+*.code-workspace
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db
