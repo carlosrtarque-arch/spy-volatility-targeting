@@ -1,70 +1,92 @@
 # Local market-data input
 
-This release distributes no historical prices, numerical results, reference files, or research reports. Obtain a local input from a provider or archive whose conditions permit your intended access and use.
+Historical market data are not included in this repository. Users must obtain a compatible dataset from a provider whose terms permit their intended access and use.
 
-The experiment runner does not download market data. `src/data_loader.py` provides an optional yfinance acquisition helper, which is separate from the offline workflow. Availability through an API or an open-source client does not itself establish redistribution permission.
+The research pipeline operates on a local CSV file without downloading market data. An optional yfinance acquisition helper is available in `src/data_loader.py`.
 
 ## Location and coverage
 
-Place the CSV at:
+Create the `data/raw/` directory and place the CSV file at:
 
 ```text
 data/raw/SPY_2005_2026.csv
 ```
 
-Create `data/raw/` if necessary. The configured research period runs from **3 January 2005 through 30 October 2026**, inclusive. Use the asset's actual trading-session observations, in ascending date order, without duplicate dates.
+The configured research period covers **3 January 2005 through 30 October 2026**, inclusive.
 
 | Partition | Dates |
 |---|---|
-| Training | 1 January 2005–31 December 2016 |
-| Validation subperiod 1 | 1 January 2017–31 December 2019 |
-| Validation subperiod 2 | 1 January–31 December 2020 |
-| Financial test | 1 January 2021–30 October 2026 |
+| Training | 1 January 2005 – 31 December 2016 |
+| Validation subperiod 1 | 1 January 2017 – 31 December 2019 |
+| Validation subperiod 2 | 1 January 2020 – 31 December 2020 |
+| Financial test | 1 January 2021 – 30 October 2026 |
 
-Partition boundaries select available sessions; they do not require non-trading days to appear in the file. Keep the full history available for initialization and inherited positions. Do not forward-fill missing sessions or manufacture calendar rows to match another dataset.
+The dataset should contain actual SPY trading sessions in chronological order, without duplicate dates. Retain the full historical period for model initialization and portfolio simulation.
+
+Do not insert artificial observations for weekends, holidays, or missing trading sessions.
 
 ## Required CSV schema
 
-Use a comma-separated CSV with this case-sensitive header:
+The input must be a comma-separated CSV with the following case-sensitive header:
 
 ```text
 Date,Adj Close,Close,High,Low,Open,Volume
 ```
 
-| Column | Meaning |
+| Column | Description |
 |---|---|
-| `Date` | Trading date in YYYY-MM-DD format; parsed as the index |
-| `Adj Close` | Adjusted closing price used for daily returns and volatility |
+| `Date` | Trading date in YYYY-MM-DD format |
+| `Adj Close` | Adjusted closing price used for daily returns and volatility estimation |
 | `Close` | Unadjusted closing price |
-| `High`, `Low`, `Open` | Unadjusted session prices consistent with `Close` |
+| `High` | Unadjusted session high |
+| `Low` | Unadjusted session low |
+| `Open` | Unadjusted opening price |
 | `Volume` | Numeric trading volume |
 
-Prices must be finite and positive. Investigate missing values, duplicate dates, ordering problems, inconsistent adjustments, and invalid volumes before using the file. Preserve the provider's adjustment conventions and document the input's provenance and acquisition date.
+### Data consistency and price adjustments
 
-The next-open engine forms adjusted opening prices using the same-session factor `Adj Close / Close`. Supplying inconsistently adjusted columns changes the experiment.
+Prices must be finite and positive. Missing values, duplicate dates, inconsistent adjustments, invalid volumes, and chronological ordering should be checked before running the experiments.
 
-The existing `validate_market_data` function in `src/data_validation.py` reports missing values, duplicate dates, chronological ordering, and non-positive required prices. It diagnoses these properties without repairing the data or establishing its provenance.
+The next-open backtesting engine calculates adjusted opening prices using:
 
-If using the optional yfinance helper, its request keeps adjusted and unadjusted fields separate with `auto_adjust=False`. Its end date is exclusive; choose a permitted request that includes the final configured session. Check the returned schema, dates, and values rather than assuming a download is identical to another archive.
+$$
+O_t^{\mathrm{adj}} = O_t \frac{C_t^{\mathrm{adj}}}{C_t}.
+$$
 
-## Reproduction and verification
+Adjusted and unadjusted prices must therefore follow consistent adjustment conventions.
 
-From the project root, with dependencies installed and the local input present:
+The `validate_market_data` function in `src/data_validation.py` provides diagnostic checks for missing values, duplicate dates, chronological ordering, and non-positive required prices. It does not automatically repair the dataset.
 
-```text
+### Optional data acquisition
+
+The yfinance helper in `src/data_loader.py` uses `auto_adjust=False` to retain adjusted and unadjusted price fields separately.
+
+Its end date is exclusive, so the requested date range must include the final trading session of the research period.
+
+Always verify the downloaded data structure, coverage, and adjustment conventions. Access through a software library does not itself grant permission to redistribute the underlying market data.
+
+## Running the experiments
+
+From the repository root, with the dependencies installed and the dataset in place:
+
+```bash
 python -m scripts.reproduce
 ```
 
-Normal execution calculates the experiments from the supplied file. No private reference archive is needed. Local numerical outputs and execution records are written under `reports/` and remain ignored.
+The research pipeline executes all five experiments and stores their outputs locally under `reports/`.
 
-The optional `--verify-reference` mode additionally requires matching private reference CSVs under `reports/reference/`. None of those files is distributed, including the cost-sensitivity reference. Hashes do not replace numerical references in the verifier.
+Exact numerical reproduction of the original study requires the same historical dataset. Newly acquired data may differ due to price adjustments, revisions, or session coverage.
 
-A newly acquired compatible CSV may differ in adjusted prices, revisions, session coverage, or other values. It is not guaranteed to reproduce the original results. Such differences must not be concealed by tuning model parameters or changing financial conventions.
+The optional `--verify-reference` mode additionally requires private numerical reference files that are not publicly distributed.
 
-Tests use synthetic data and require neither this CSV nor reference files:
+## Testing without market data
 
-```text
+The automated test suite can be executed without historical market data:
+
+```bash
 python -m pytest -q
 ```
 
-Keep local inputs and generated outputs outside the publication set. This release does not establish permission to redistribute market data or derived artifacts.
+All tests use synthetic inputs.
+
+Historical datasets and generated research outputs are excluded from version control.
